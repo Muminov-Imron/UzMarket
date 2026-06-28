@@ -139,12 +139,13 @@
         animation: float 3s ease-in-out infinite;
       }
       .logo-img {
-        width: 40px;
-        height: 40px;
+        width: 44px;
+        height: 44px;
         object-fit: cover;
-        border-radius: 12px;
-        border: 2px solid rgba(255, 255, 255, 0.16);
+        border-radius: 10px;
+        border: 2px solid rgba(255, 255, 255, 0.2);
         box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+        display: block;
       }
       .auth-logo h1 {
         font-size: 28px;
@@ -306,6 +307,7 @@
         cursor: pointer;
         overflow: hidden;
         transition: border-color 0.3s;
+        position: relative;
       }
       .avatar-preview:hover {
         border-color: var(--blue);
@@ -315,6 +317,12 @@
         height: 100%;
         object-fit: cover;
         display: none;
+        border-radius: 50%;
+      }
+      .avatar-preview #reg-avatar-icon {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text2);
       }
       .avatar-upload-hint {
         font-size: 12px;
@@ -1048,14 +1056,20 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 16px;
         cursor: pointer;
         transition: all 0.2s;
         flex-shrink: 0;
+        color: var(--teal);
       }
       .add-cart-btn:hover {
         background: var(--blue);
         border-color: var(--blue);
+        color: #fff;
+      }
+      .add-cart-btn svg {
+        width: 16px;
+        height: 16px;
+        display: block;
       }
       .promo-banner {
         background: linear-gradient(135deg, var(--bg3), var(--card2));
@@ -1210,7 +1224,7 @@
       }
       .mini-item {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         justify-content: space-between;
         gap: 12px;
         padding: 13px 15px;
@@ -1224,7 +1238,7 @@
       }
       .mini-left {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: 12px;
         min-width: 0;
         flex: 1;
@@ -1246,21 +1260,27 @@
       .mini-name {
         font-weight: 600;
         font-size: 14px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        max-width: 200px;
+        line-height: 1.4;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
       }
       .mini-sub {
         font-size: 12px;
         color: var(--text3);
         margin-top: 2px;
+        line-height: 1.5;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
       }
       .mini-actions {
         display: flex;
         align-items: center;
         gap: 8px;
         flex-wrap: wrap;
+        justify-content: flex-end;
+        flex-shrink: 0;
       }
       .s-btn {
         padding: 9px 13px;
@@ -1544,36 +1564,12 @@
         <div class="i-df">
           <div class="auth-logo">
             <div class="logo-icon">
-              <svg
+              <img
                 class="gemini"
-                viewBox="0 0 70 70"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <rect width="70" height="70" rx="18" fill="url(#g1)" />
-                <text
-                  x="35"
-                  y="48"
-                  font-size="34"
-                  text-anchor="middle"
-                  fill="white"
-                >
-                  LOGO
-                </text>
-                <defs>
-                  <linearGradient
-                    id="g1"
-                    x1="0"
-                    y1="0"
-                    x2="70"
-                    y2="70"
-                    gradientUnits="userSpaceOnUse"
-                  >
-                    <stop stop-color="#0a84ff" />
-                    <stop offset="1" stop-color="#00d4ff" />
-                  </linearGradient>
-                </defs>
-              </svg>
+                src="./photo_2026-06-28 16.12.31.jpeg"
+                alt="UzMarket logo"
+                style="width: 100%; height: 100%; object-fit: cover; border-radius: 18px;"
+              />
             </div>
             <h1>UzMarket</h1>
           </div>
@@ -1634,36 +1630,12 @@
       <div class="auth-card fade-in-up">
         <div class="auth-logo">
           <div class="logo-icon">
-            <svg
+            <img
               class="gemini"
-              viewBox="0 0 70 70"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <rect width="70" height="70" rx="18" fill="url(#g2)" />
-              <text
-                x="35"
-                y="48"
-                font-size="34"
-                text-anchor="middle"
-                fill="white"
-              >
-                LOGO
-              </text>
-              <defs>
-                <linearGradient
-                  id="g2"
-                  x1="0"
-                  y1="0"
-                  x2="70"
-                  y2="70"
-                  gradientUnits="userSpaceOnUse"
-                >
-                  <stop stop-color="#0a84ff" />
-                  <stop offset="1" stop-color="#00d4ff" />
-                </linearGradient>
-              </defs>
-            </svg>
+              src="./photo_2026-06-28 16.12.31.jpeg"
+              alt="UzMarket logo"
+              style="width: 100%; height: 100%; object-fit: cover; border-radius: 18px;"
+            />
           </div>
           <h1>Xush kelibsiz!</h1>
           <p>UzMarket hisobingizga kiring</p>
@@ -2780,6 +2752,7 @@
             const img = document.getElementById("reg-avatar-img");
             img.src = regAvatar;
             img.style.display = "block";
+            img.style.objectFit = "cover";
             document.getElementById("reg-avatar-icon").style.display = "none";
           };
           r.readAsDataURL(f);
@@ -2991,7 +2964,7 @@ ${p.isUserElon ? `<div class="elon-owner-badge">ANNOUNCE</div>` : ""}
 <span class="prod-cond ${p.condition === "Yangi" ? "cond-new" : "cond-used"}">${p.condition}</span>
 </div>
 </div>
-<div class="add-cart-btn">CART</div>
+<div class="add-cart-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"></circle><circle cx="18" cy="20" r="1.5"></circle><path d="M3 4h2l2.2 10.2a1 1 0 0 0 1 .8h8.4a1 1 0 0 0 1-.8L17 8H7"></path></svg></div>
 </div>
 </div>
 </div>`,
